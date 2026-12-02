@@ -22,19 +22,22 @@
             overflow: hidden;
             font-family: 'Quicksand', sans-serif;
             color: #fff;
+            user-select: none;
         }
 
         .container {
             text-align: center;
             z-index: 10;
             padding: 20px;
+            max-width: 600px;
+            width: 100%;
         }
 
         /* Hiệu ứng trái tim đập ở giữa */
         .heart {
             position: relative;
-            width: 100px;
-            height: 90px;
+            width: 90px;
+            height: 80px;
             margin: 0 auto 30px;
             animation: heartbeat 1.2s infinite;
             cursor: pointer;
@@ -45,15 +48,15 @@
             content: "";
             position: absolute;
             top: 0;
-            width: 52px;
-            height: 80px;
+            width: 47px;
+            height: 72px;
             border-radius: 50px 50px 0 0;
             background: #ff2a6d;
             box-shadow: 0 0 30px #ff2a6d, 0 0 60px #ff2a6d;
         }
 
         .heart::before {
-            left: 50px;
+            left: 45px;
             transform: rotate(-45deg);
             transform-origin: 0 100%;
         }
@@ -73,35 +76,77 @@
             100% { transform: scale(1); }
         }
 
-        /* Chữ hiển thị */
         h1 {
             font-family: 'Dancing Script', cursive;
-            font-size: 4rem;
+            font-size: 3.5rem;
             color: #ff7597;
             text-shadow: 0 0 15px rgba(255, 117, 151, 0.8);
-            margin-bottom: 15px;
-            animation: fadeIn 2s ease-in-out;
+            margin-bottom: 35px;
+            transition: all 0.5s ease;
         }
 
-        p {
-            font-size: 1.3rem;
-            color: #ffd1dc;
-            letter-spacing: 1px;
-            line-height: 1.6;
-            max-width: 500px;
-            margin: 0 auto;
-            animation: fadeIn 3s ease-in-out;
+        /* Khu vực chứa 2 nút */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            transition: opacity 0.4s ease;
         }
 
-        .highlight {
-            color: #ff2a6d;
+        .btn {
+            min-width: 130px;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-family: 'Quicksand', sans-serif;
             font-weight: 700;
-            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Kiểu nút "Có" */
+        .btn-yes {
+            background: linear-gradient(135deg, #ff2a6d, #ff7597);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.6);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 30px rgba(255, 42, 109, 0.9);
+        }
+
+        /* Kiểu nút "Không" lúc bình thường */
+        .btn-no {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffd1dc;
+            border: 1.5px solid rgba(255, 117, 151, 0.4);
+        }
+
+        /* Khi hover vào nút "Không" -> biến thành kiểu nút "Có" */
+        .btn-no:hover {
+            background: linear-gradient(135deg, #ff2a6d, #ff7597);
+            color: #fff;
+            border-color: transparent;
+            transform: scale(1.08);
+            box-shadow: 0 0 30px rgba(255, 42, 109, 0.9);
+        }
+
+        /* Lời nhắn sau khi bấm */
+        .reply-message {
+            display: none;
+            font-size: 1.4rem;
+            color: #ffd1dc;
+            line-height: 1.6;
+            margin-top: 10px;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7); }
+            100% { opacity: 1; transform: scale(1); }
         }
 
         /* Trái tim nhỏ bay nền */
@@ -114,54 +159,80 @@
         }
 
         @keyframes floatUp {
-            0% {
-                transform: translateY(100vh) scale(0.5);
-                opacity: 0.8;
-            }
-            100% {
-                transform: translateY(-10vh) scale(1.2);
-                opacity: 0;
-            }
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2.7rem; }
+            .btn { min-width: 115px; padding: 12px 24px; font-size: 1.1rem; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <div class="heart" onclick="burstHearts()"></div>
-        <h1>Mặp nhớ em, Ly!</h1>
+        <div class="heart" onclick="burstHearts(20)"></div>
+        <h1 id="question">Em có nhớ anh không?</h1>
+
+        <div class="btn-group" id="btnGroup">
+            <button class="btn btn-yes" onclick="sayYes()">Có</button>
+            <button class="btn btn-no" id="noBtn" onclick="sayYes()">Không</button>
+        </div>
+
         
     </div>
 
     <script>
+        const noBtn = document.getElementById('noBtn');
+        const question = document.getElementById('question');
+        const btnGroup = document.getElementById('btnGroup');
+        const replyMessage = document.getElementById('replyMessage');
+
+        // Hover vào nút "Không" thì đổi chữ thành "Có"
+        noBtn.addEventListener('mouseenter', () => {
+            noBtn.textContent = 'Có';
+        });
+
+        // Rời chuột khỏi nút thì trả lại chữ "Không" (nếu chưa bấm)
+        noBtn.addEventListener('mouseleave', () => {
+            noBtn.textContent = 'Không';
+        });
+
+        // Hỗ trợ cả khi Ly chạm trên điện thoại
+        noBtn.addEventListener('touchstart', () => {
+            noBtn.textContent = 'Có';
+        }, { passive: true });
+
+        // Xử lý khi bấm nút
+        function sayYes() {
+            question.textContent = 'Anh cũng nhớ em! ❤️';
+            btnGroup.style.display = 'none';
+            replyMessage.style.display = 'block';
+            burstHearts(35);
+        }
+
         // Tạo hiệu ứng trái tim bay liên tục
         function createFloatingHeart() {
             const heart = document.createElement('div');
             heart.classList.add('floating-heart');
             heart.innerHTML = '❤️';
-            
-            // Vị trí và kích thước ngẫu nhiên
             heart.style.left = Math.random() * 100 + 'vw';
-            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
-            
-            // Thời gian bay ngẫu nhiên
-            const duration = Math.random() * 3 + 4;
+            heart.style.fontSize = (Math.random() * 20 + 12) + 'px';
+
+            const duration = Math.random() * 3 + 3.5;
             heart.style.animationDuration = duration + 's';
-            
             document.body.appendChild(heart);
 
-            // Xóa phần tử sau khi bay xong
-            setTimeout(() => {
-                heart.remove();
-            }, duration * 1000);
+            setTimeout(() => heart.remove(), duration * 1000);
         }
 
         setInterval(createFloatingHeart, 300);
 
-        // Bắn thêm nhiều tim khi bấm vào trái tim lớn
-        function burstHearts() {
-            for (let i = 0; i < 15; i++) {
-                setTimeout(createFloatingHeart, i * 50);
+        // Bắn pháo hoa tim khi bấm nút
+        function burstHearts(count = 20) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(createFloatingHeart, i * 40);
             }
         }
     </script>
